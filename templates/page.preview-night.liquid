@@ -239,7 +239,7 @@
    ============================================================ */
 const SHEET_URL = "https://script.google.com/macros/s/AKfycby58GiQl0EF5Oxy88jhRNLB2m2_8iAaF6wcxg77Ng-H-F08ZSNJSqADyvma5Z1V1yoW/exec";  // Google Apps Script web app URL (ends in /exec)
 const FORM_VERSION = "preview-night-2026-12-v2";  // change this whenever you edit the consent wording
-const SEND_TO_KLAVIYO = false;  // turn on later to also send RSVPs straight to Klaviyo
+const SEND_TO_KLAVIYO = true;  // also send RSVPs straight to Klaviyo
 const KLAVIYO_PUBLIC_KEY = "XXYpjW";  // Klaviyo public API key
 const KLAVIYO_LIST_ID    = "XUpmfb";  // "Preview Night RSVPs" list
 const PRIVACY_URL = "";  // e.g. "https://sandoitchi.com/privacy" — shown with the SMS consent when set
@@ -399,11 +399,11 @@ $("form").addEventListener("submit", async e => {
     if (SEND_TO_KLAVIYO) {
       try {
         await klaviyo("events", { data: { type: "event", attributes: {
-          properties: { location: loc.city, location_key: key, event_date: loc.date, event_time: EVENT_TIME,
+          properties: { event_name: "Menu Preview Night", location: loc.city, location_key: key, event_date: loc.date, event_time: EVENT_TIME,
                         email_opt_in: true, sms_opt_in: sms },
-          metric: { data: { type: "metric", attributes: { name: "Preview Night RSVP" } } },
+          metric: { data: { type: "metric", attributes: { name: "Event RSVP" } } },
           profile: { data: { type: "profile", attributes: { email, phone_number: phone, first_name: fname, last_name: lname,
-            properties: { preview_night_location: loc.city, preview_night_date: loc.date } } } },
+            properties: { location: loc.city, preview_night_location: loc.city, preview_night_date: loc.date } } } },
           unique_id: `preview-${loc.date}-${key}-${email.toLowerCase()}`
         }}});
         const subs = { email: { marketing: { consent: "SUBSCRIBED" } } };
