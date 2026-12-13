@@ -413,7 +413,7 @@ $("form").addEventListener("submit", async e => {
                         email_opt_in: true, sms_opt_in: sms },
           metric: { data: { type: "metric", attributes: { name: "Event RSVP" } } },
           profile: { data: { type: "profile", attributes: { email, phone_number: phone, first_name: fname, last_name: lname,
-            properties: { location: loc.city, preview_night_location: loc.city, preview_night_date: loc.date } } } },
+            properties: { sando_location: loc.city, preview_night_location: loc.city, preview_night_date: loc.date } } } },
           unique_id: `preview-${loc.date}-${key}-${email.toLowerCase()}`
         }}});
       } catch (kErr) { console.warn(kErr); }
