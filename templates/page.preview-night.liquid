@@ -396,7 +396,17 @@ $("form").addEventListener("submit", async e => {
     });
 
     // 2) Optional: also send to Klaviyo. A Klaviyo error never blocks the RSVP.
+    //    Subscription first, then the event; each has its own try/catch so one failing never blocks the other.
     if (SEND_TO_KLAVIYO) {
+      try {
+        const subs = { email: { marketing: { consent: "SUBSCRIBED" } } };
+        if (sms) subs.sms = { marketing: { consent: "SUBSCRIBED" } };
+        await klaviyo("subscriptions", { data: { type: "subscription",
+          attributes: { custom_source: `Preview Night RSVP – ${loc.city}`,
+            profile: { data: { type: "profile", attributes: { email, phone_number: phone, subscriptions: subs } } } },
+          relationships: { list: { data: { type: "list", id: KLAVIYO_LIST_ID } } }
+        }});
+      } catch (kErr) { console.warn(kErr); }
       try {
         await klaviyo("events", { data: { type: "event", attributes: {
           properties: { event_name: "Menu Preview Night", location: loc.city, location_key: key, event_date: loc.date, event_time: EVENT_TIME,
@@ -406,13 +416,6 @@ $("form").addEventListener("submit", async e => {
             properties: { location: loc.city, preview_night_location: loc.city, preview_night_date: loc.date } } } },
           unique_id: `preview-${loc.date}-${key}-${email.toLowerCase()}`
         }}});
-        const subs = { email: { marketing: { consent: "SUBSCRIBED" } } };
-        if (sms) subs.sms = { marketing: { consent: "SUBSCRIBED" } };
-        await klaviyo("subscriptions", { data: { type: "subscription",
-          attributes: { custom_source: `Preview Night RSVP – ${loc.city}`,
-            profile: { data: { type: "profile", attributes: { email, phone_number: phone, subscriptions: subs } } } },
-          relationships: { list: { data: { type: "list", id: KLAVIYO_LIST_ID } } }
-        }});
       } catch (kErr) { console.warn(kErr); }
     }
     showDone(fname);
