@@ -1,0 +1,486 @@
+{% layout 'preview-night' %}
+{%- comment -%} Ported verbatim from the original standalone Preview Night RSVP page (host scripts removed). Standalone layout: no theme CSS/JS. {%- endcomment -%}
+<style>
+  /* Matches the free-matcha card: flat pink, black Helvetica-style type, lowercase bold headlines, small fine print */
+  :root{
+    --pink:#F19CE0; --pink-soft:#F6BDEB; --ink:#111111; --white:#fff;
+    --sans:"Helvetica Neue","Helvetica","Inter Tight",Arial,sans-serif;
+    color-scheme:light;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;min-width:0}
+  body{font-family:var(--sans);background:var(--white);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+  .pad{padding-left:max(48px,env(safe-area-inset-left,0px));padding-right:max(48px,env(safe-area-inset-right,0px))}
+
+  /* HERO */
+  .hero{min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding-block:56px 64px;max-width:900px;margin:0 auto}
+  .hero{position:relative;z-index:1}
+  .lava{position:absolute;top:0;left:0;right:0;height:100vh;height:100svh;overflow:hidden;pointer-events:none;z-index:0}
+  .blob{position:absolute;display:block;filter:blur(50px);opacity:.55;will-change:transform}
+  .b1{width:46vmax;height:38vmax;background:var(--pink);border-radius:58% 42% 63% 37%/45% 55% 45% 55%;top:-12vmax;right:-14vmax;animation:lava1 22s ease-in-out infinite alternate}
+  .b2{width:34vmax;height:40vmax;background:var(--pink-soft);border-radius:40% 60% 45% 55%/60% 40% 60% 40%;bottom:-16vmax;left:-12vmax;animation:lava2 26s ease-in-out infinite alternate}
+  .b3{width:24vmax;height:20vmax;background:var(--pink);border-radius:50% 50% 40% 60%/55% 45% 55% 45%;top:40%;right:4%;opacity:.4;animation:lava3 18s ease-in-out infinite alternate}
+  .b4{width:18vmax;height:22vmax;background:var(--pink-soft);border-radius:62% 38% 50% 50%/40% 60% 40% 60%;top:6%;left:32%;opacity:.45;animation:lava4 30s ease-in-out infinite alternate}
+  @keyframes lava1{to{transform:translate(-18vmax,22vmax) rotate(60deg) scale(1.15)}}
+  @keyframes lava2{to{transform:translate(20vmax,-24vmax) rotate(-45deg) scale(.9)}}
+  @keyframes lava3{to{transform:translate(-26vmax,-14vmax) rotate(90deg) scale(1.25)}}
+  @keyframes lava4{to{transform:translate(12vmax,30vmax) rotate(-70deg) scale(1.2)}}
+  @media (max-width:600px){.blob{filter:blur(36px)}}
+  .lava .blob{animation:none}
+  .brand svg{display:block;width:clamp(180px,28vw,240px);height:auto}
+  .intro{font-size:clamp(19px,2.6vw,26px);line-height:1.5;max-width:30ch;margin-top:20px}
+  .big{padding-top:56px}
+  .city{font-weight:800;font-size:clamp(64px,15vw,150px);line-height:.88;letter-spacing:-.055em;text-transform:lowercase}
+  .sub{font-weight:800;font-size:clamp(44px,10vw,104px);line-height:.92;letter-spacing:-.05em;margin-top:4px}
+  .tag{font-weight:700;font-size:clamp(20px,3vw,30px);letter-spacing:-.02em;margin-top:18px}
+  .details{margin-top:48px;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:20px 32px;border-top:2px solid var(--pink);padding-top:20px}
+  .details dt{font-size:13px;font-weight:500;margin-bottom:4px}
+  .details dd{font-size:18px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+  .nowrap{white-space:nowrap}
+  .details dd .c{font-weight:500}
+  #h-hood{display:block}
+  .hero .w{display:inline-block;animation:up .6s cubic-bezier(.2,.8,.2,1) both}
+  .hero .w+.w{animation-delay:.12s}
+  .hero .tag{animation:up .6s cubic-bezier(.2,.8,.2,1) .25s both}
+  .hero .intro{animation:up .6s cubic-bezier(.2,.8,.2,1) .4s both}
+
+  /* PICKER (link with no city) */
+  .picker{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+  .picker a{flex:1 1 150px;display:block;text-align:center;padding:18px 20px;border:2px solid var(--ink);background:var(--pink);border-radius:999px;font-weight:700;font-size:20px;letter-spacing:-.02em;text-transform:lowercase;color:var(--ink);text-decoration:none;transition:background .15s,color .15s}
+  .picker a:hover,.picker a:focus-visible{background:var(--ink);color:var(--pink);outline:none}
+</style>
+<div class="lava" aria-hidden="true"><span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span></div>
+
+<section class="hero pad">
+  <div>
+    <div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1892 316" role="img" aria-label="Sandoitchi"><path fill-rule="evenodd" fill="currentColor" d="M84,311C83,311 77,310 72,309C67,308 60,307 58,306C47,305 24,290 16,281C7,268 5,262 5,254C5,238 13,231 34,231C44,231 46,232 52,244C59,256 63,260 76,266L86,270L98,270L110,270L121,265C132,259 137,255 139,247C142,237 137,231 119,222C106,215 103,213 100,205C98,198 99,196 105,190C112,184 116,183 134,183L149,184L160,189C176,197 180,201 186,216C190,226 190,227 190,236C190,257 181,276 165,290C156,297 140,306 133,306C131,307 123,308 117,309C105,311 90,312 84,311ZM736,309C722,305 721,305 712,297C700,289 688,275 685,265C684,263 682,259 680,255C679,252 677,247 676,244C676,242 674,234 673,227C669,210 669,192 672,178C674,173 675,165 676,160C677,155 678,150 680,146C681,144 683,139 684,136C688,127 700,110 707,105C720,95 731,89 737,88C761,84 764,84 774,86C793,88 798,91 813,106C829,121 827,124 828,64C829,11 828,12 834,9C836,8 841,8 854,8C875,8 877,8 879,15C880,18 880,62 880,157C880,293 879,296 878,299C874,304 871,306 865,306C854,306 852,302 852,282C852,265 851,260 846,257C839,252 832,256 825,268C813,288 808,294 801,300C794,305 794,305 782,308C765,313 752,313 736,309ZM994,311C991,310 985,308 980,307C965,304 943,291 931,277C921,265 917,257 915,241C913,227 915,221 929,212C938,206 940,203 940,196C940,191 937,187 928,182C911,172 909,166 916,147C923,128 936,111 952,101C967,91 973,88 988,86C1029,80 1065,91 1092,119C1107,135 1113,147 1112,160C1111,168 1109,171 1099,179C1078,197 1078,197 1097,213C1110,223 1112,225 1111,237C1111,245 1111,246 1106,256C1095,278 1084,289 1062,301C1047,309 1009,315 994,311ZM1448,309C1435,306 1431,305 1424,301C1403,290 1386,271 1378,251C1370,233 1373,223 1390,213C1400,208 1403,204 1404,200C1405,194 1402,190 1395,186C1379,177 1373,170 1373,162C1373,156 1381,137 1387,128C1391,121 1406,106 1413,102C1426,93 1435,89 1441,88C1475,82 1480,82 1491,84C1494,85 1500,86 1505,87C1531,90 1562,118 1568,144C1570,154 1569,158 1566,161C1558,169 1533,174 1527,169C1526,168 1523,162 1519,156C1511,141 1505,135 1492,130C1477,123 1475,123 1466,127C1462,128 1456,131 1454,131C1439,137 1426,156 1424,174C1423,179 1423,186 1422,190C1421,196 1421,200 1423,213C1425,228 1425,229 1429,238C1437,252 1443,259 1455,265C1472,273 1480,273 1496,264C1508,257 1511,253 1518,241C1521,236 1524,230 1524,229C1527,225 1532,223 1538,224C1544,224 1564,232 1567,234C1575,242 1560,275 1540,291C1531,298 1516,306 1504,307C1500,308 1493,310 1489,311C1478,313 1466,312 1448,309ZM276,310C274,310 269,309 264,308C245,304 236,295 222,270C221,267 220,263 220,247L220,228L225,220C227,215 231,210 232,208C240,198 261,185 273,183C277,182 284,180 287,179L294,176L313,176C331,176 332,176 335,178C341,182 344,186 344,195C344,208 340,211 322,211C312,211 309,211 304,214C300,215 294,217 290,218C276,222 271,228 272,242C272,252 274,257 284,264C292,270 296,271 308,271C316,270 317,270 328,264C341,257 345,252 350,240C354,228 355,224 355,194C355,148 351,138 331,128C317,121 312,121 298,128C286,135 283,137 275,151C267,163 266,163 257,163C251,162 247,161 243,160C240,158 235,156 231,155C222,152 221,148 227,136C238,114 249,103 272,93C281,89 284,88 292,87C297,87 306,86 311,85C321,84 321,84 347,87C356,88 369,95 379,102C387,109 398,121 399,126C399,127 401,133 403,139L406,150L406,222C406,292 405,294 403,298C401,303 396,306 390,306C380,306 376,300 376,283C375,256 362,252 350,275C346,284 332,298 325,302C314,309 289,313 276,310ZM1301,310C1278,307 1269,301 1258,285C1252,276 1252,277 1252,230L1252,190L1258,180C1262,174 1268,167 1273,162C1285,149 1287,144 1285,138C1282,132 1281,132 1256,131C1224,130 1224,130 1224,110C1224,91 1226,89 1240,87C1252,86 1251,87 1252,64C1253,43 1253,42 1260,34C1270,23 1283,22 1295,32C1302,37 1303,41 1304,63C1305,88 1305,89 1324,88C1336,87 1345,88 1348,92C1350,94 1350,94 1350,109C1350,131 1350,131 1326,131C1309,131 1307,132 1305,138C1304,140 1304,158 1304,194C1305,253 1304,252 1311,259C1315,263 1319,264 1333,264C1351,264 1352,265 1351,284C1351,304 1350,305 1328,309C1318,311 1307,311 1301,310ZM457,306C451,305 447,303 446,298C445,296 445,266 445,199L446,104L449,98C454,88 463,85 470,91C475,95 476,99 477,114C478,133 479,136 487,136C491,136 496,131 505,118C518,98 527,90 546,85C560,81 564,81 581,85C610,91 623,102 634,130C640,146 640,149 640,229C639,304 640,302 633,305C628,308 597,307 593,304C588,301 588,299 588,229C588,158 588,160 582,148C576,136 572,134 558,129C546,125 546,125 535,129C516,134 508,142 502,160C497,176 497,177 497,238C497,300 497,301 492,304C489,307 469,308 457,306ZM1156,306C1151,304 1149,302 1148,297C1146,291 1147,99 1148,95C1151,88 1156,87 1175,88C1192,89 1194,90 1195,100C1195,103 1196,148 1196,201C1195,307 1196,301 1189,305C1184,307 1161,308 1156,306ZM1613,306C1608,305 1605,301 1605,296C1603,286 1604,15 1606,12C1609,8 1611,8 1631,8L1649,8L1652,11C1656,15 1656,18 1656,49L1655,76L1651,88C1646,101 1643,107 1632,118C1625,126 1623,131 1623,137C1623,144 1629,150 1636,150C1643,150 1647,145 1660,122C1678,90 1705,78 1741,86C1755,88 1757,90 1765,95C1781,108 1790,123 1793,142C1794,148 1796,156 1797,160C1798,165 1798,171 1799,231C1799,303 1799,302 1793,305C1789,306 1757,307 1754,305C1748,302 1748,304 1747,231L1747,164L1743,155C1735,140 1726,132 1709,129C1700,128 1689,129 1680,133C1673,136 1661,151 1657,161C1656,163 1656,182 1656,230C1656,302 1656,301 1650,305C1647,307 1620,308 1613,306ZM1851,306C1844,305 1841,302 1839,297C1838,292 1838,105 1839,98C1841,90 1843,89 1860,88C1878,87 1882,88 1885,92C1887,95 1888,95 1888,196C1888,305 1888,301 1882,305C1879,307 1859,308 1851,306ZM793,266C807,260 815,251 822,237L828,226L828,209C829,199 829,186 828,179C827,167 827,166 822,157C815,142 809,135 795,129C782,122 778,122 764,128C751,134 751,134 744,141C735,149 729,159 727,171C723,197 725,226 733,241C739,251 745,258 755,264C770,273 778,273 793,266ZM1032,265C1049,257 1056,248 1062,228C1073,191 1063,150 1039,134C1035,132 1018,127 1012,127C1008,127 991,131 987,134C982,136 971,147 969,151C962,165 961,170 960,183C959,195 960,222 962,226C969,246 977,258 990,265C1001,270 1004,271 1014,271C1022,270 1023,270 1032,265ZM52,210C49,209 43,206 37,203C9,189 -0,166 10,136C16,116 27,104 48,94C60,88 61,88 72,87C78,86 83,86 84,85C87,84 109,85 121,87C134,88 135,89 147,94C167,104 180,118 184,135C188,149 184,153 170,155C165,156 160,157 157,158C148,163 144,162 139,152C134,141 126,133 113,128C97,121 96,121 75,129C60,135 53,146 58,156C60,162 63,164 76,171C88,177 93,182 95,189C96,192 97,196 97,197C95,201 87,209 82,210C77,211 56,211 52,210ZM1152,57C1148,54 1147,50 1147,37C1147,15 1151,8 1166,5C1174,3 1187,7 1190,12C1194,17 1195,26 1195,39C1195,59 1193,60 1170,60C1156,60 1155,60 1152,57ZM1844,58C1839,55 1838,53 1839,39C1839,25 1840,18 1846,12C1853,4 1867,2 1879,9C1887,13 1888,16 1888,35C1888,60 1887,60 1863,60C1849,60 1847,60 1844,58Z"/></svg></div>
+  </div>
+  <div class="big">
+    <h1 class="city" id="h-city">Menu</h1>
+    <div class="sub"><span class="w">preview</span> <span class="w">night!</span></div>
+    <div class="tag" id="h-tag">a first look at the new menu.</div>
+    <p class="intro">You're invited to an early taste of our new menu. RSVP below to save your spot.</p>
+    <dl class="details">
+      <div><dt>When</dt><dd><span id="h-date"><span class="c">Dallas &amp; Denver:</span> Thu, Dec 17<br><span class="c">Houston:</span> Mon, Dec 21</span><br><span class="nowrap">6–8 PM</span></dd></div>
+      <div><dt>Where</dt><dd><span id="h-hood"></span><span id="h-addr"></span></dd></div>
+    </dl>
+    <nav class="picker" id="picker" hidden aria-label="Choose a location"></nav>
+  </div>
+</section>
+
+<style>
+  .cityinfo{background:var(--pink);padding-block:96px}
+  .cityinfo .in{max-width:900px;margin:0 auto}
+  .cityinfo .details{border-top-color:var(--ink)}
+  #c-hood{display:block}
+  .countdown{display:inline-block;margin-bottom:20px;padding:8px 16px;background:var(--ink);color:var(--pink);border-radius:999px;font-weight:700;font-size:15px;letter-spacing:-.01em}
+  .countdown[hidden]{display:none}
+  .cta{margin-top:40px;display:inline-block;padding:18px 40px;background:var(--ink);color:var(--pink);font:800 20px var(--sans);letter-spacing:-.02em;border:0;border-radius:999px;cursor:pointer;transition:transform .15s}
+  .cta:hover{transform:translateY(-2px)}
+  .cta:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+  @media (max-width:600px){.cityinfo{padding-block:72px}}
+</style>
+
+<section class="cityinfo pad" id="cityinfo" hidden>
+  <div class="in">
+    <div class="countdown" id="c-count" hidden></div>
+    <h2 class="city" id="c-city"></h2>
+    <div class="sub">preview night!</div>
+    <div class="tag" id="c-tag"></div>
+    <dl class="details">
+      <div><dt>When</dt><dd><span id="c-date"></span><br><span class="nowrap">6–8 PM</span></dd></div>
+      <div><dt>Where</dt><dd><span id="c-hood"></span><span id="c-addr"></span></dd></div>
+    </dl>
+    <button type="button" class="cta" id="to-rsvp">RSVP →</button>
+  </div>
+</section>
+
+<style>
+  .rsvp{background:var(--ink);color:var(--pink);padding-block:40px 96px}
+  .wrap{max-width:620px;margin:0 auto}
+  .rsvp h2{font-weight:800;font-size:clamp(52px,10vw,88px);letter-spacing:-.055em;line-height:.9}
+  .lede{font-size:18px;line-height:1.5;color:var(--pink-soft);margin:16px 0 40px;max-width:36ch}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+  .f{display:flex;flex-direction:column;gap:6px}
+  .f.full{grid-column:1/-1}
+  .f label{font-size:14px;font-weight:700;color:var(--pink)}
+  .f input{background:var(--pink);border:2px solid var(--pink);border-radius:14px;padding:14px 16px;font:500 16px var(--sans);color:var(--ink);outline:none;min-height:50px;transition:box-shadow .15s}
+  .f input::placeholder{color:rgba(17,17,17,.45)}
+  .f input:focus{box-shadow:0 0 0 3px var(--white)}
+  .f input[aria-invalid="true"]{border-color:#ff6b6b;box-shadow:0 0 0 2px #ff6b6b}
+  .err{font-size:13px;color:#ffb0b0}
+  .err:empty{display:none}
+  .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+
+  .consent{grid-column:1/-1;display:flex;flex-direction:column;gap:14px;margin-top:10px;padding-top:22px;border-top:1px solid rgba(241,156,224,.35)}
+  .row{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+  .row input{appearance:none;-webkit-appearance:none;width:22px;height:22px;flex:none;border:2px solid var(--pink);border-radius:6px;background:transparent;cursor:pointer;position:relative;top:1px}
+  .row input:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+  .row input:checked{background:var(--pink)}
+  .row input:checked::after{content:'';position:absolute;left:5px;top:1px;width:6px;height:11px;border:2px solid var(--ink);border-top:0;border-left:0;transform:rotate(45deg)}
+  .row span{font-size:13px;line-height:1.5;color:var(--pink-soft)}
+  .row a{color:var(--pink);text-underline-offset:2px}
+  .opt{font-weight:700;color:var(--pink);margin-left:4px}
+  .hook{display:block;font-size:16px;font-weight:700;color:var(--pink);letter-spacing:-.01em;margin-bottom:4px}
+  .disclose{margin-top:24px;font-size:13px;line-height:1.5;color:var(--pink-soft)}
+  .disclose+.btn{margin-top:14px}
+
+  .btn{margin-top:28px;width:100%;padding:18px 32px;background:var(--pink);color:var(--ink);font:800 20px var(--sans);letter-spacing:-.02em;border:0;border-radius:999px;cursor:pointer;transition:background .2s,transform .15s}
+  .btn:hover{background:var(--white);transform:translateY(-2px)}
+  .btn:disabled{opacity:.7;cursor:wait;transform:none}
+  .btn:focus-visible{outline:3px solid var(--white);outline-offset:3px}
+  .form-err{margin-top:16px;font-size:14px;color:#ffb0b0;text-align:center}
+  .form-err:empty{display:none}
+
+  .done{padding:24px 0}
+  .rsvp{position:relative;overflow:hidden}
+  .rsvp .wrap{position:relative;z-index:1}
+  .done-lava{position:absolute;inset:0;pointer-events:none;z-index:0}
+  .done-lava .blob{opacity:0}
+  .c1{width:40vmax;height:32vmax;background:var(--pink);border-radius:58% 42% 63% 37%/45% 55% 45% 55%;top:5%;left:-18vmax;animation:flow1 4.5s ease-in-out forwards}
+  .c2{width:34vmax;height:38vmax;background:var(--pink-soft);border-radius:40% 60% 45% 55%/60% 40% 60% 40%;bottom:-10vmax;right:-16vmax;animation:flow2 4.5s ease-in-out .2s forwards}
+  .c3{width:20vmax;height:18vmax;background:var(--pink);border-radius:50% 50% 40% 60%/55% 45% 55% 45%;top:45%;left:40%;animation:flow3 4s ease-in-out .4s forwards}
+  @keyframes flow1{35%{opacity:.4}100%{opacity:0;transform:translate(34vmax,8vmax) rotate(80deg) scale(1.2)}}
+  @keyframes flow2{35%{opacity:.35}100%{opacity:0;transform:translate(-30vmax,-16vmax) rotate(-60deg) scale(.9)}}
+  @keyframes flow3{35%{opacity:.3}100%{opacity:0;transform:translate(-14vmax,-20vmax) rotate(90deg) scale(1.4)}}
+  .done .test-note{margin-top:20px;font-size:13px}
+  .done .top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:24px}
+  .done .check{width:64px;height:64px;flex:none;background:var(--pink);color:var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;animation:pop .5s cubic-bezier(.34,1.56,.64,1) .2s both}
+  .done .check path{stroke-dasharray:30;stroke-dashoffset:30;animation:draw .35s ease-out .55s forwards}
+  .done-logo{display:block;width:150px;height:auto;color:var(--pink);animation:fade .4s ease-out both}
+  .done h3{font-weight:800;font-size:clamp(40px,8vw,64px);letter-spacing:-.05em;line-height:.95;margin-bottom:16px;animation:up .5s ease-out .75s both}
+  .done p{font-size:18px;line-height:1.5;color:var(--pink-soft);animation:up .5s ease-out .9s both}
+  .cal{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;animation:up .5s ease-out 1.05s both}
+  .cal a,.cal button{display:inline-block;padding:12px 20px;border:2px solid var(--pink);border-radius:999px;background:transparent;color:var(--pink);font:700 15px var(--sans);text-decoration:none;cursor:pointer;transition:background .15s,color .15s}
+  .cal a:hover,.cal button:hover,.cal a:focus-visible,.cal button:focus-visible{background:var(--pink);color:var(--ink);outline:none}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @keyframes fade{from{opacity:0}}
+  @keyframes up{from{opacity:0;transform:translateY(14px)}}
+  @media (prefers-reduced-motion:reduce){.done .check path{stroke-dashoffset:0}}
+
+  @media (max-width:600px){
+    .hero{padding-block:40px 48px}
+    .rsvp{padding-block:32px 72px}
+    .pad{padding-left:max(24px,env(safe-area-inset-left,0px));padding-right:max(24px,env(safe-area-inset-right,0px))}
+    .grid{grid-template-columns:minmax(0,1fr);gap:12px}
+    .done-logo{width:120px}
+    .lede{margin-bottom:20px}
+    .consent{padding-top:16px}
+    .disclose{margin-top:16px}
+    .picker a{flex:1 1 0;padding:16px 8px;font-size:18px}
+  }
+</style>
+
+<section class="rsvp pad" id="rsvp" hidden>
+  <div class="wrap">
+    <h2>rsvp.</h2>
+    <p class="lede" id="lede">Space is limited. Save your spot.</p>
+
+    <div id="area">
+      <form id="form" novalidate>
+        <div class="grid">
+          <div class="f">
+            <label for="fname">First name</label>
+            <input type="text" id="fname" autocomplete="given-name" placeholder="First" required>
+            <div class="err" id="fname-err"></div>
+          </div>
+          <div class="f">
+            <label for="lname">Last name</label>
+            <input type="text" id="lname" autocomplete="family-name" placeholder="Last" required>
+            <div class="err" id="lname-err"></div>
+          </div>
+          <div class="f full">
+            <label for="email">Email</label>
+            <input type="email" id="email" autocomplete="email" inputmode="email" placeholder="you@email.com" required>
+            <div class="err" id="email-err"></div>
+          </div>
+          <div class="f full">
+            <label for="phone">Phone</label>
+            <input type="tel" id="phone" autocomplete="tel-national" inputmode="tel" placeholder="(214) 555-0123" required>
+            <div class="err" id="phone-err"></div>
+          </div>
+
+          <!-- spam trap: real people never see or fill this -->
+          <div class="hp" aria-hidden="true"><label for="company">Company</label><input type="text" id="company" tabindex="-1" autocomplete="off"></div>
+
+          <div class="consent">
+            <label class="row">
+              <input type="checkbox" id="c-sms">
+              <span id="sms-copy"><strong class="hook">Text me menu drops and secret deals.</strong> I agree to receive recurring automated marketing texts from Sandoitchi at this number. Consent isn't a condition of purchase or RSVP. Msg frequency varies. Msg &amp; data rates may apply. Reply HELP for help, STOP to cancel.<span class="opt">Optional</span></span>
+            </label>
+          </div>
+        </div>
+        <p class="disclose" id="email-disclosure">RSVPing adds you to our email list for news and offers. Unsubscribe anytime.</p>
+        <button type="submit" class="btn" id="btn">Reserve my spot →</button>
+        <div class="form-err" id="form-err" role="alert"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .foot{background:var(--white);border-top:6px solid var(--pink);padding-block:48px}
+  .foot .in{max-width:900px;margin:0 auto}
+  .foot .b{margin-bottom:16px}.foot .b svg{display:block;width:150px;height:auto}
+  .foot .n{font-size:13px;line-height:1.55;max-width:46ch}
+</style>
+<footer class="foot pad">
+  <div class="in">
+    <div class="b"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1892 316" aria-hidden="true"><path fill-rule="evenodd" fill="currentColor" d="M84,311C83,311 77,310 72,309C67,308 60,307 58,306C47,305 24,290 16,281C7,268 5,262 5,254C5,238 13,231 34,231C44,231 46,232 52,244C59,256 63,260 76,266L86,270L98,270L110,270L121,265C132,259 137,255 139,247C142,237 137,231 119,222C106,215 103,213 100,205C98,198 99,196 105,190C112,184 116,183 134,183L149,184L160,189C176,197 180,201 186,216C190,226 190,227 190,236C190,257 181,276 165,290C156,297 140,306 133,306C131,307 123,308 117,309C105,311 90,312 84,311ZM736,309C722,305 721,305 712,297C700,289 688,275 685,265C684,263 682,259 680,255C679,252 677,247 676,244C676,242 674,234 673,227C669,210 669,192 672,178C674,173 675,165 676,160C677,155 678,150 680,146C681,144 683,139 684,136C688,127 700,110 707,105C720,95 731,89 737,88C761,84 764,84 774,86C793,88 798,91 813,106C829,121 827,124 828,64C829,11 828,12 834,9C836,8 841,8 854,8C875,8 877,8 879,15C880,18 880,62 880,157C880,293 879,296 878,299C874,304 871,306 865,306C854,306 852,302 852,282C852,265 851,260 846,257C839,252 832,256 825,268C813,288 808,294 801,300C794,305 794,305 782,308C765,313 752,313 736,309ZM994,311C991,310 985,308 980,307C965,304 943,291 931,277C921,265 917,257 915,241C913,227 915,221 929,212C938,206 940,203 940,196C940,191 937,187 928,182C911,172 909,166 916,147C923,128 936,111 952,101C967,91 973,88 988,86C1029,80 1065,91 1092,119C1107,135 1113,147 1112,160C1111,168 1109,171 1099,179C1078,197 1078,197 1097,213C1110,223 1112,225 1111,237C1111,245 1111,246 1106,256C1095,278 1084,289 1062,301C1047,309 1009,315 994,311ZM1448,309C1435,306 1431,305 1424,301C1403,290 1386,271 1378,251C1370,233 1373,223 1390,213C1400,208 1403,204 1404,200C1405,194 1402,190 1395,186C1379,177 1373,170 1373,162C1373,156 1381,137 1387,128C1391,121 1406,106 1413,102C1426,93 1435,89 1441,88C1475,82 1480,82 1491,84C1494,85 1500,86 1505,87C1531,90 1562,118 1568,144C1570,154 1569,158 1566,161C1558,169 1533,174 1527,169C1526,168 1523,162 1519,156C1511,141 1505,135 1492,130C1477,123 1475,123 1466,127C1462,128 1456,131 1454,131C1439,137 1426,156 1424,174C1423,179 1423,186 1422,190C1421,196 1421,200 1423,213C1425,228 1425,229 1429,238C1437,252 1443,259 1455,265C1472,273 1480,273 1496,264C1508,257 1511,253 1518,241C1521,236 1524,230 1524,229C1527,225 1532,223 1538,224C1544,224 1564,232 1567,234C1575,242 1560,275 1540,291C1531,298 1516,306 1504,307C1500,308 1493,310 1489,311C1478,313 1466,312 1448,309ZM276,310C274,310 269,309 264,308C245,304 236,295 222,270C221,267 220,263 220,247L220,228L225,220C227,215 231,210 232,208C240,198 261,185 273,183C277,182 284,180 287,179L294,176L313,176C331,176 332,176 335,178C341,182 344,186 344,195C344,208 340,211 322,211C312,211 309,211 304,214C300,215 294,217 290,218C276,222 271,228 272,242C272,252 274,257 284,264C292,270 296,271 308,271C316,270 317,270 328,264C341,257 345,252 350,240C354,228 355,224 355,194C355,148 351,138 331,128C317,121 312,121 298,128C286,135 283,137 275,151C267,163 266,163 257,163C251,162 247,161 243,160C240,158 235,156 231,155C222,152 221,148 227,136C238,114 249,103 272,93C281,89 284,88 292,87C297,87 306,86 311,85C321,84 321,84 347,87C356,88 369,95 379,102C387,109 398,121 399,126C399,127 401,133 403,139L406,150L406,222C406,292 405,294 403,298C401,303 396,306 390,306C380,306 376,300 376,283C375,256 362,252 350,275C346,284 332,298 325,302C314,309 289,313 276,310ZM1301,310C1278,307 1269,301 1258,285C1252,276 1252,277 1252,230L1252,190L1258,180C1262,174 1268,167 1273,162C1285,149 1287,144 1285,138C1282,132 1281,132 1256,131C1224,130 1224,130 1224,110C1224,91 1226,89 1240,87C1252,86 1251,87 1252,64C1253,43 1253,42 1260,34C1270,23 1283,22 1295,32C1302,37 1303,41 1304,63C1305,88 1305,89 1324,88C1336,87 1345,88 1348,92C1350,94 1350,94 1350,109C1350,131 1350,131 1326,131C1309,131 1307,132 1305,138C1304,140 1304,158 1304,194C1305,253 1304,252 1311,259C1315,263 1319,264 1333,264C1351,264 1352,265 1351,284C1351,304 1350,305 1328,309C1318,311 1307,311 1301,310ZM457,306C451,305 447,303 446,298C445,296 445,266 445,199L446,104L449,98C454,88 463,85 470,91C475,95 476,99 477,114C478,133 479,136 487,136C491,136 496,131 505,118C518,98 527,90 546,85C560,81 564,81 581,85C610,91 623,102 634,130C640,146 640,149 640,229C639,304 640,302 633,305C628,308 597,307 593,304C588,301 588,299 588,229C588,158 588,160 582,148C576,136 572,134 558,129C546,125 546,125 535,129C516,134 508,142 502,160C497,176 497,177 497,238C497,300 497,301 492,304C489,307 469,308 457,306ZM1156,306C1151,304 1149,302 1148,297C1146,291 1147,99 1148,95C1151,88 1156,87 1175,88C1192,89 1194,90 1195,100C1195,103 1196,148 1196,201C1195,307 1196,301 1189,305C1184,307 1161,308 1156,306ZM1613,306C1608,305 1605,301 1605,296C1603,286 1604,15 1606,12C1609,8 1611,8 1631,8L1649,8L1652,11C1656,15 1656,18 1656,49L1655,76L1651,88C1646,101 1643,107 1632,118C1625,126 1623,131 1623,137C1623,144 1629,150 1636,150C1643,150 1647,145 1660,122C1678,90 1705,78 1741,86C1755,88 1757,90 1765,95C1781,108 1790,123 1793,142C1794,148 1796,156 1797,160C1798,165 1798,171 1799,231C1799,303 1799,302 1793,305C1789,306 1757,307 1754,305C1748,302 1748,304 1747,231L1747,164L1743,155C1735,140 1726,132 1709,129C1700,128 1689,129 1680,133C1673,136 1661,151 1657,161C1656,163 1656,182 1656,230C1656,302 1656,301 1650,305C1647,307 1620,308 1613,306ZM1851,306C1844,305 1841,302 1839,297C1838,292 1838,105 1839,98C1841,90 1843,89 1860,88C1878,87 1882,88 1885,92C1887,95 1888,95 1888,196C1888,305 1888,301 1882,305C1879,307 1859,308 1851,306ZM793,266C807,260 815,251 822,237L828,226L828,209C829,199 829,186 828,179C827,167 827,166 822,157C815,142 809,135 795,129C782,122 778,122 764,128C751,134 751,134 744,141C735,149 729,159 727,171C723,197 725,226 733,241C739,251 745,258 755,264C770,273 778,273 793,266ZM1032,265C1049,257 1056,248 1062,228C1073,191 1063,150 1039,134C1035,132 1018,127 1012,127C1008,127 991,131 987,134C982,136 971,147 969,151C962,165 961,170 960,183C959,195 960,222 962,226C969,246 977,258 990,265C1001,270 1004,271 1014,271C1022,270 1023,270 1032,265ZM52,210C49,209 43,206 37,203C9,189 -0,166 10,136C16,116 27,104 48,94C60,88 61,88 72,87C78,86 83,86 84,85C87,84 109,85 121,87C134,88 135,89 147,94C167,104 180,118 184,135C188,149 184,153 170,155C165,156 160,157 157,158C148,163 144,162 139,152C134,141 126,133 113,128C97,121 96,121 75,129C60,135 53,146 58,156C60,162 63,164 76,171C88,177 93,182 95,189C96,192 97,196 97,197C95,201 87,209 82,210C77,211 56,211 52,210ZM1152,57C1148,54 1147,50 1147,37C1147,15 1151,8 1166,5C1174,3 1187,7 1190,12C1194,17 1195,26 1195,39C1195,59 1193,60 1170,60C1156,60 1155,60 1152,57ZM1844,58C1839,55 1838,53 1839,39C1839,25 1840,18 1846,12C1853,4 1867,2 1879,9C1887,13 1888,16 1888,35C1888,60 1887,60 1863,60C1849,60 1847,60 1844,58Z"/></svg></div>
+    <p class="n">Space is limited and entry is first come, first served. Menu items subject to availability. © 2026 Sandoitchi.</p>
+  </div>
+</footer>
+
+<script>
+{
+/* ============================================================
+   SETTINGS — fill these in before going live
+   ============================================================ */
+const SHEET_URL = "https://script.google.com/macros/s/AKfycby58GiQl0EF5Oxy88jhRNLB2m2_8iAaF6wcxg77Ng-H-F08ZSNJSqADyvma5Z1V1yoW/exec";  // Google Apps Script web app URL (ends in /exec)
+const FORM_VERSION = "preview-night-2026-12-v2";  // change this whenever you edit the consent wording
+const SEND_TO_KLAVIYO = false;  // turn on later to also send RSVPs straight to Klaviyo
+const KLAVIYO_PUBLIC_KEY = "XXYpjW";  // Klaviyo public API key
+const KLAVIYO_LIST_ID    = "XUpmfb";  // "Preview Night RSVPs" list
+const PRIVACY_URL = "";  // e.g. "https://sandoitchi.com/privacy" — shown with the SMS consent when set
+const TERMS_URL   = "";  // e.g. "https://sandoitchi.com/sms-terms"
+
+const EVENT_TIME = "6–8 PM";
+
+/* One entry per location. Link format: yourpage.html#dallas
+   Leave address blank to show "Address coming soon". */
+const LOCATIONS = {
+  dallas:  { city: "Dallas",  date: "2026-12-17", day: "Thursday", short: "Dec 17", long: "December 17", hours: true, hood: "The Joule Hotel", address: "1604 Main St, Ste 110\nDallas, TX 75201", tz: "Central" },
+  denver:  { city: "Denver",  date: "2026-12-17", day: "Thursday", short: "Dec 17", long: "December 17", hours: true, hood: "RiNo ArtPark", address: "1950 35th St\nDenver, CO 80216", tz: "Mountain" },
+  houston: { city: "Houston", date: "2026-12-21", day: "Monday", short: "Dec 21", long: "December 21", hours: false, hood: "In the Heights", address: "1603 N Durham Dr.\nHouston, TX 77008", tz: "Central" }
+};
+/* ============================================================ */
+
+const $ = id => document.getElementById(id);
+const REV = "2024-10-15";
+let loc = null, key = null;
+
+function setText(el, text){ el.textContent = text; }
+
+function render(){
+  key = (location.hash || "").slice(1).toLowerCase();
+  loc = LOCATIONS[key] || null;
+  const picker = $("picker");
+
+  // Top section always shows the home view with the city buttons
+  setText($("h-city"), "Menu");
+  $("h-city").hidden = true;
+  setText($("h-hood"), "Choose your city below");
+  $("h-hood").hidden = false;
+  $("h-addr").textContent = "";
+  if (!picker.children.length){
+    Object.entries(LOCATIONS).forEach(([k, v]) => {
+      const a = document.createElement("a");
+      a.href = "#" + k; a.textContent = v.city;
+      picker.appendChild(a);
+    });
+  }
+  picker.hidden = false;
+
+  if (!loc){
+    $("cityinfo").hidden = true;
+    $("rsvp").hidden = true;
+    document.title = "Sandoitchi Menu Preview Night";
+    return;
+  }
+
+  // Pink city section
+  $("cityinfo").hidden = false;
+  setText($("c-city"), loc.city);
+  setText($("c-hood"), loc.hood || "");
+  $("c-hood").hidden = !loc.hood;
+  const addr = $("c-addr"); addr.textContent = "";
+  (loc.address || "Address coming soon").split("\n").forEach((line, i) => {
+    if (i) addr.appendChild(document.createElement("br"));
+    addr.appendChild(document.createTextNode(line));
+  });
+  $("rsvp").hidden = false;
+  setText($("c-date"), `${loc.day}, ${loc.short}`);
+  const now = new Date(), [cy, cm, cday] = loc.date.split("-").map(Number);
+  const days = Math.round((Date.UTC(cy, cm - 1, cday) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const cd = $("c-count");
+  cd.textContent = days > 1 ? `${days} days away` : days === 1 ? "tomorrow!" : days === 0 ? "tonight!" : "";
+  cd.hidden = days < 0;
+  setText($("c-tag"), loc.hours ? "a first look at the new menu + new hours." : "a first look at the new menu.");
+  setText($("lede"), "Space is limited. Save your spot.");
+  document.title = `Sandoitchi ${loc.city} Menu Preview Night`;
+}
+
+/* SMS legal links, only when set */
+(function(){
+  const links = [];
+  if (PRIVACY_URL.startsWith("https://")) links.push(["Privacy Policy", PRIVACY_URL]);
+  if (TERMS_URL.startsWith("https://")) links.push(["Terms", TERMS_URL]);
+  if (!links.length) return;
+  const span = $("sms-copy"), opt = span.querySelector(".opt");
+  span.insertBefore(document.createTextNode(" See our "), opt);
+  links.forEach(([label, url], i) => {
+    if (i) span.insertBefore(document.createTextNode(" & "), opt);
+    const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.textContent = label;
+    span.insertBefore(a, opt);
+  });
+  span.insertBefore(document.createTextNode(". "), opt);
+})();
+
+function toE164(raw){
+  const d = raw.replace(/\D/g, "");
+  if (d.length === 10) return "+1" + d;
+  if (d.length === 11 && d[0] === "1") return "+" + d;
+  return null;
+}
+
+function fieldError(id, msg){
+  $(id).setAttribute("aria-invalid", msg ? "true" : "false");
+  setText($(id + "-err"), msg || "");
+}
+
+async function klaviyo(path, body){
+  const res = await fetch(`https://a.klaviyo.com/client/${path}/?company_id=${encodeURIComponent(KLAVIYO_PUBLIC_KEY)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/vnd.api+json", "revision": REV },
+    body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error(`Klaviyo ${path} ${res.status}`);
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!loc) return;
+  setText($("form-err"), "");
+
+  const fname = $("fname").value.trim();
+  const lname = $("lname").value.trim();
+  const email = $("email").value.trim();
+  const phone = toE164($("phone").value);
+
+  let ok = true;
+  fieldError("fname", fname ? "" : "Add your first name."); ok = ok && !!fname;
+  fieldError("lname", lname ? "" : "Add your last name."); ok = ok && !!lname;
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  fieldError("email", emailOk ? "" : "Add a valid email."); ok = ok && emailOk;
+  fieldError("phone", phone ? "" : "Add a 10-digit US phone number."); ok = ok && !!phone;
+  if (!ok){ document.querySelector('[aria-invalid="true"]')?.focus(); return; }
+
+  if ($("company").value) { showDone(fname); return; } // bot
+
+  if (!SHEET_URL.startsWith("https://script.google.com/")){
+    showDone(fname, true); // test mode until the Google Sheet link is added: nothing is saved
+    return;
+  }
+
+  const btn = $("btn");
+  btn.disabled = true; setText(btn, "Saving…");
+  const sms = $("c-sms").checked;
+
+  try {
+    // 1) Save the RSVP and its proof of consent to the Google Sheet
+    await fetch(SHEET_URL, {
+      method: "POST", mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        first_name: fname, last_name: lname, email, phone, city: loc.city,
+        event_date: loc.date, email_opt_in: true, sms_opt_in: sms,
+        // Proof of consent: the exact wording shown, where, when and on what device
+        email_consent_text: $("email-disclosure").textContent.trim(),
+        sms_consent_text: sms ? $("sms-copy").textContent.replace(/\s*Optional\s*$/, "").trim() : "",
+        page_url: location.href,
+        user_agent: navigator.userAgent,
+        client_time: new Date().toString(),
+        form_version: FORM_VERSION
+      })
+    });
+
+    // 2) Optional: also send to Klaviyo. A Klaviyo error never blocks the RSVP.
+    if (SEND_TO_KLAVIYO) {
+      try {
+        await klaviyo("events", { data: { type: "event", attributes: {
+          properties: { location: loc.city, location_key: key, event_date: loc.date, event_time: EVENT_TIME,
+                        email_opt_in: true, sms_opt_in: sms },
+          metric: { data: { type: "metric", attributes: { name: "Preview Night RSVP" } } },
+          profile: { data: { type: "profile", attributes: { email, phone_number: phone, first_name: fname, last_name: lname,
+            properties: { preview_night_location: loc.city, preview_night_date: loc.date } } } },
+          unique_id: `preview-${loc.date}-${key}-${email.toLowerCase()}`
+        }}});
+        const subs = { email: { marketing: { consent: "SUBSCRIBED" } } };
+        if (sms) subs.sms = { marketing: { consent: "SUBSCRIBED" } };
+        await klaviyo("subscriptions", { data: { type: "subscription",
+          attributes: { custom_source: `Preview Night RSVP – ${loc.city}`,
+            profile: { data: { type: "profile", attributes: { email, phone_number: phone, subscriptions: subs } } } },
+          relationships: { list: { data: { type: "list", id: KLAVIYO_LIST_ID } } }
+        }});
+      } catch (kErr) { console.warn(kErr); }
+    }
+    showDone(fname);
+  } catch (err) {
+    console.error(err);
+    btn.disabled = false; setText(btn, "Reserve my spot →");
+    setText($("form-err"), "Something went wrong. Please try again in a moment.");
+  }
+});
+
+function showDone(fname, test){
+  const area = $("area");
+  document.querySelector("#rsvp h2").hidden = true;
+  $("lede").hidden = true;
+  area.innerHTML = '<div class="done"><div class="top"><div class="check"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><h3>You\'re on the list!</h3><p id="done-p"></p></div>';
+  const logo = document.querySelector(".brand svg").cloneNode(true);
+  logo.classList.add("done-logo");
+  area.querySelector(".top").appendChild(logo);
+  const p = $("done-p");
+  p.appendChild(document.createTextNode(`See you ${loc.day}, ${loc.long}, ${fname}.`));
+  p.appendChild(document.createElement("br"));
+  const where = loc.address ? loc.address.replace("\n", ", ") : `Sandoitchi ${loc.city}`;
+  p.appendChild(document.createTextNode(where));
+  p.appendChild(document.createElement("br"));
+  p.appendChild(document.createTextNode(`6–8 PM ${loc.tz} time`));
+  const off = loc.tz === "Mountain" ? 7 : 6, [y, m, d] = loc.date.split("-").map(Number);
+  const stamp = h => new Date(Date.UTC(y, m - 1, d, h + off)).toISOString().replace(/[-:]|\.\d{3}/g, "");
+  const start = stamp(18), end = stamp(20), title = `Sandoitchi ${loc.city} Menu Preview Night`;
+  const cal = document.createElement("div"); cal.className = "cal";
+  const g = document.createElement("a");
+  g.href = "https://calendar.google.com/calendar/render?" + new URLSearchParams({ action: "TEMPLATE", text: title, dates: `${start}/${end}`, location: where, details: "A first look at the new menu." });
+  g.target = "_blank"; g.rel = "noopener"; g.textContent = "Add to Google Calendar";
+  const ics = document.createElement("button"); ics.type = "button"; ics.textContent = "Add to Apple / Outlook";
+  ics.addEventListener("click", () => {
+    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Sandoitchi//Preview Night//EN", "BEGIN:VEVENT",
+      `UID:preview-${key}-${loc.date}@sandoitchi`, `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d{3}/g, "")}`,
+      `DTSTART:${start}`, `DTEND:${end}`, `SUMMARY:${title}`, `LOCATION:${where.replace(/,/g, "\\,")}`,
+      "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([body], { type: "text/calendar" }));
+    a.download = "sandoitchi-preview-night.ics";
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  cal.append(g, ics);
+  p.after(cal);
+  if (test){
+    const note = document.createElement("p"); note.className = "test-note";
+    note.textContent = "Test mode: this RSVP wasn't saved. Add the Google Sheet link to start collecting RSVPs.";
+    cal.after(note);
+  }
+  const lava = document.createElement("div"); lava.className = "done-lava"; lava.setAttribute("aria-hidden", "true");
+  lava.innerHTML = '<span class="blob c1"></span><span class="blob c2"></span><span class="blob c3"></span>';
+  $("rsvp").prepend(lava);
+  area.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+function goToCity(){
+  if (loc) $("cityinfo").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+window.addEventListener("hashchange", () => { render(); goToCity(); });
+$("to-rsvp").addEventListener("click", () => {
+  $("rsvp").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+});
+// Tapping the city that's already selected doesn't change the link, so scroll by hand
+$("picker").addEventListener("click", e => {
+  const a = e.target.closest("a");
+  if (a && a.getAttribute("href") === location.hash){ e.preventDefault(); goToCity(); }
+});
+render();
+}
+</script>
